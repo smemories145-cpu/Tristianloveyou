@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flow's Note — Personal Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #2c2927;
+      --warm-white: #fffdfa;
+      --panel: #fff;
+      --accent: #a94341;
+      --accent-deep: #872a2e;
+      --muted: #8c817e;
+      --line: #e6dfdb;
+      --font-body: 'DM Sans','Noto Sans Thai',sans-serif;
+      --font-display: 'Great Vibes',cursive;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: #eae6e3;
+      color: var(--ink); font-family: var(--font-body);
+      display: grid; place-items: center; padding: 24px;
+    }
+    button, a { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .profile {
+      position: relative; display: grid; grid-template-columns: 51% 49%;
+      width: min(1120px, 100%); min-height: 680px;
+      overflow: hidden; background: var(--panel);
+      box-shadow: 0 22px 74px rgba(52, 33, 32, .16);
+      border: 1px solid #e6ddda;
+    }
+    .profile::before, .profile::after {
+      content: ''; position: absolute; z-index: 12; left: 13px; right: 13px;
+      height: 6px; pointer-events: none;
+      background: linear-gradient(90deg,#b69a7d 0 15%,#3d332e 15% 21%,transparent 21% 79%,#3d332e 79% 85%,#b69a7d 85%);
+    }
+    .profile::before { top: 0; }
+    .profile::after { bottom: 0; transform: rotate(180deg); }
+    .about {
+      position: relative; z-index: 2; background: var(--warm-white);
+      min-width: 0; padding: 26px clamp(22px, 4vw, 54px) 34px;
+      display: flex; flex-direction: column;
+    }
+    .topline { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+    .pills { display: inline-flex; gap: 5px; align-items: center; }
+    .pill { border: 1px solid #dfd9d5; border-radius: 999px; font-size: 10px; padding: 5px 10px; background: #fff; }
+    .pill.active { background: #f4f0ed; }
+    .exit { border: 0; background: transparent; font-size: 10px; font-weight: 700; letter-spacing: .1em; }
+    .heading { text-align: center; margin: clamp(22px,4vh,45px) 0 12px; }
+    .eyebrow { margin: 0; font-size: 10px; letter-spacing: .14em; color: var(--muted); }
+    .heading h1 { font: 400 clamp(55px, 7vw, 92px)/.98 var(--font-display); color: var(--accent); margin: 7px 0 13px; }
+    .heading h1 span { font: 500 .45em var(--font-body); color: #3d3533; margin-left: 5px; letter-spacing: -.075em; }
+    .intro { margin: 0 auto; max-width: 340px; font-size: 11px; line-height: 2; color: #6d5a57; }
+    .little-divider { width: 38px; height: 1px; background: #b9a9a2; margin: 20px auto; }
+    .primary-link { align-self: center; border: 1px solid #302b29; color: #fdfcf9; background: #302b29; padding: 8px 18px; font-size: 10px; letter-spacing: .1em; transition: transform .2s,background .2s; }
+    .primary-link:hover { transform: translateY(-2px); background: var(--accent-deep); }
+    .link-list { display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; margin: 23px 0; }
+    .link-list a { font-size: 10px; background: #f7f4f2; padding: 8px 13px; border: 1px solid #eae5e1; transition: background .2s; }
+    .link-list a:hover { background: #e9dad6; }
+    .mini-card { display: grid; grid-template-columns: 1fr 35%; gap: 12px; margin-top: auto;
+      background: #eeeae8; border-radius: 10px; overflow: hidden; padding: 0; min-height: 148px; }
+    .mini-body { padding: 15px 4px 15px 18px; align-self: center; min-width:0; }
+    .mini-overline { font-size: 9px; letter-spacing: .13em; color: #9b635f; }
+    .mini-body h2 { font: 400 23px/1.2 Georgia,serif; margin: 7px 0; color: #9f5550; }
+    .mini-body p { font-size: 10px; line-height: 1.85; margin: 0; color: #685c56; }
+    .mini-image { width: 100%; height: 100%; min-height: 148px; object-fit: cover; }
+    .copyright { text-align: center; font-size: 9px; letter-spacing: .13em; color: #b5a9a2; margin-top: 18px; }
+    .portrait-side { position: relative; min-width: 0; overflow: hidden; background: #242020; }
+    .portrait { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; object-position: 48% 27%; transition: transform 8s ease; }
+    .portrait-side:hover .portrait { transform: scale(1.045); }
+    .portrait-side::after { content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,rgba(0,0,0,.23),transparent 25%,transparent 70%,rgba(0,0,0,.18)); }
+    .photo-label { position:absolute;z-index:2;right:28px;top:34px;text-align:right;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5); }
+    .photo-label strong { display:block;font-size:17px;line-height:1.1; }
+    .photo-label small { font-size:9px;letter-spacing:.13em; }
+    .page-edge { position:absolute;z-index:5;top:50%;left:calc(51% - 4px);transform:translate(-50%,-50%);height:95px;width:41px;border:0;background:#fffdfa;border-radius:0 18px 18px 0;color:#1f1d1b;font-size:28px;box-shadow:5px 0 11px rgba(0,0,0,.07); }
+    .heart-field { position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden; }
+    .heart { position:absolute;bottom:-35px;left:var(--x);font-size:var(--size);color:rgba(194,50,58,.86);filter:drop-shadow(0 1px 3px rgba(65,0,0,.22));animation:rise var(--dur) linear infinite;animation-delay:var(--delay); }
+    .heart::before { content:'♥'; }
+    .heart.bubble { color: #fff; background: rgba(246,196,199,.45); border:1px solid #f4b7c1; width:30px;height:30px;border-radius:50%;display:grid;place-items:center;backdrop-filter:blur(3px); }
+    @keyframes rise { 0% { transform: translate(0,0) scale(.7) rotate(-12deg);opacity:0; } 14%{opacity:1} 85%{opacity:.9} 100%{transform:translate(22px,-340px) scale(1.12) rotate(12deg);opacity:0} }
+    .love-note { position:absolute;z-index:4;bottom:95px;left:13%;transform:rotate(8deg);padding:8px 12px;border-radius:999px;background:rgba(255,247,248,.93);box-shadow:0 5px 18px rgba(29,9,10,.15);color:#9d3e4a;font-size:10px;white-space:nowrap; }
+    .love-note::before { content:'♥ '; }
+    @media (max-width: 720px) {
+      body { padding: 0; }
+      .profile { min-height: 100vh; grid-template-columns: 53% 47%; }
+      .about { padding: 25px 17px; }
+      .heading h1 { font-size: clamp(48px, 9vw, 72px); }
+      .intro { font-size: 10px; }
+      .mini-card { grid-template-columns: 1fr; }
+      .mini-image { display: none; }
+      .page-edge { left: calc(53% - 4px); }
+      .photo-label { right: 12px; top: 25px; }
+      .love-note { left: 5%;font-size:9px; }
+    }
+    @media (max-width: 480px) {
+      .profile { grid-template-columns: 54% 46%; }
+      .about { padding: 23px 12px; }
+      .topline { gap: 3px; }
+      .pill { font-size: 8px; padding: 5px 7px; }
+      .exit { font-size: 8px; }
+      .heading { margin-top: 60px; }
+      .heading h1 { font-size: 51px; }
+      .heading h1 span { font-size: .35em; }
+      .link-list { gap: 5px; }
+      .link-list a { font-size: 9px; padding: 7px; }
+      .mini-body { padding: 13px; }
+      .mini-body h2 { font-size: 20px; }
+      .page-edge { left: calc(54% - 4px); width: 30px; height: 68px; font-size: 23px; }
+      .love-note { bottom: 17%;white-space: normal;max-width:135px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .heart, .portrait { animation: none!important; transition: none!important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="profile">
+    <section class="about" aria-label="Profile information">
+      <div class="topline">
+        <div class="pills"><span class="pill active">01 · about</span><span class="pill">02 · notes</span></div>
+        <a href="#links" class="exit">↪ SOCIALS</a>
+      </div>
+      <div class="heading">
+        <p class="eyebrow">A little space for all my favorite things.</p>
+        <h1>Flow<span>'s note</span></h1>
+        <p class="intro">a tiny universe of thoughts, stories and soft little moments<br>♡ welcome to my personal corner ♡</p>
+        <div class="little-divider"></div>
+      </div>
+      <a href="#about-me" class="primary-link">get to know me ↗</a>
+      <nav class="link-list" id="links" aria-label="Profile links">
+        <a href="https://example.com" target="_blank" rel="noopener noreferrer">find your story</a>
+        <a href="https://example.com" target="_blank" rel="noopener noreferrer">diary</a>
+        <a href="https://example.com" target="_blank" rel="noopener noreferrer">instagram ↗</a>
+      </nav>
+      <article class="mini-card" id="about-me">
+        <div class="mini-body">
+          <div class="mini-overline">01 / DEAR DIARY</div>
+          <h2>Come find me</h2>
+          <p>ฉันเก็บเรื่องราวเล็ก ๆ ไว้ตรงนี้ ทั้งความทรงจำ เพลงโปรด และเรื่องที่อยากเล่าในวันธรรมดา</p>
+        </div>
+        <img class="mini-image" src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=450&q=85" alt="Portrait detail">
+      </article>
+      <div class="copyright">A PRIVATE LITTLE CORNER · 2026</div>
+    </section>
+
+    <section class="portrait-side" aria-label="Main character photo">
+      <img class="portrait" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1000&q=90" alt="Main portrait">
+      <div class="photo-label"><strong>Selfie</strong><small>@MYLITTLEWORLD</small></div>
+      <div class="heart-field" aria-hidden="true" id="hearts"></div>
+      <div class="love-note">you are my favorite little thing.</div>
+    </section>
+    <button class="page-edge" id="nextNote" type="button" aria-label="Show next note">›</button>
+  </main>
+
+  <script>
+    // Personalize the images and text above to make this your own profile.
+    const hearts = document.getElementById('hearts');
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const count = 19;
+      for (let i = 0; i < count; i++) {
+        const heart = document.createElement('span');
+        heart.className = 'heart' + (i % 5 === 0 ? ' bubble' : '');
+        heart.style.setProperty('--x', (34 + Math.random() * 42) + '%');
+        heart.style.setProperty('--size', (10 + Math.random() * 16) + 'px');
+        heart.style.setProperty('--dur', (5 + Math.random() * 5) + 's');
+        heart.style.setProperty('--delay', (-Math.random() * 10) + 's');
+        hearts.append(heart);
+      }
+    }
+    document.getElementById('nextNote').addEventListener('click', () => {
+      const card = document.getElementById('about-me');
+      card.scrollIntoView({behavior:'smooth',block:'center'});
+      card.animate([{transform:'scale(1)'},{transform:'scale(1.025)'},{transform:'scale(1)'}],{duration:500});
+    });
+  </script>
+</body>
+</html>
