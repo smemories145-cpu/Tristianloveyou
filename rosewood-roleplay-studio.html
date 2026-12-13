@@ -327,12 +327,33 @@ function restoreSelection(){
 }
 $('storyEditor').addEventListener('mouseup',rememberSelection);
 $('storyEditor').addEventListener('keyup',rememberSelection);
-function formatSelection(cmd,value=null){restoreSelection();document.execCommand(cmd,false,value);rememberSelection();update()}
+$('storyEditor').addEventListener('touchend',()=>setTimeout(rememberSelection,0),{passive:true});
+document.addEventListener('selectionchange',()=>{
+ const sel=window.getSelection(),editor=$('storyEditor');
+ if(sel&&sel.rangeCount&&editor.contains(sel.getRangeAt(0).commonAncestorContainer))rememberSelection();
+});
+function formatSelection(cmd,value=null){
+ restoreSelection();
+ const editor=$('storyEditor'),before=editor.innerHTML;
+ document.execCommand(cmd,false,value);
+ if(cmd==='bold'&&editor.innerHTML===before&&savedSelection&&!savedSelection.collapsed){
+  try{
+   const range=savedSelection.cloneRange(),strong=document.createElement('strong');
+   strong.appendChild(range.extractContents());range.insertNode(strong);
+   const sel=window.getSelection(),next=document.createRange();
+   next.selectNodeContents(strong);sel.removeAllRanges();sel.addRange(next);
+  }catch(e){}
+ }
+ rememberSelection();update();
+}
 document.querySelectorAll('[data-cmd]').forEach(b=>{
- b.addEventListener('mousedown',e=>e.preventDefault());
+ const keepSelection=e=>{e.preventDefault();rememberSelection()};
+ b.addEventListener('pointerdown',keepSelection);
+ b.addEventListener('mousedown',keepSelection);
  b.addEventListener('click',()=>formatSelection(b.dataset.cmd));
 });
-$('insertLink').addEventListener('mousedown',e=>e.preventDefault());
+$('insertLink').addEventListener('pointerdown',e=>{e.preventDefault();rememberSelection()});
+$('insertLink').addEventListener('mousedown',e=>{e.preventDefault();rememberSelection()});
 $('insertLink').onclick=()=>{
  rememberSelection();const url=prompt('ใส่ URL ลิงก์ (https://...)');if(url===null)return;
  const safe=safeURL(url);if(!safe){$('status').textContent='⚠ ลิงก์ต้องขึ้นต้นด้วย https:// หรือ http://';return}
@@ -346,7 +367,8 @@ function applyColor(hex){
  $('editorColorPicker').value=c;$('editorColorHex').value=c;
  formatSelection('foreColor',c);
 }
-$('applyTextColor').addEventListener('mousedown',e=>e.preventDefault());
+$('applyTextColor').addEventListener('pointerdown',e=>{e.preventDefault();rememberSelection()});
+$('applyTextColor').addEventListener('mousedown',e=>{e.preventDefault();rememberSelection()});
 $('applyTextColor').onclick=()=>applyColor($('editorColorHex').value);
 function renderFavoriteColors(){
  const root=$('favoriteColors');root.innerHTML='';
