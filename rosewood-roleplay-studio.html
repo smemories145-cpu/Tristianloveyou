@@ -119,13 +119,6 @@ body.shared-card-mode .shared-view-bar{display:flex}
 <p class="tip">ไม่ใส่ก็ได้ หากเว้นว่างกล่องหมายเหตุจะไม่แสดงบนการ์ด</p>
 <label>หมายเหตุ<textarea id="note" rows="3" placeholder="เช่น ขอบคุณที่ร่วมโรลด้วยกันนะ ♡"></textarea></label>
 </div></details>
-<details><summary>04 · หัวเรื่อง</summary><div class="detail">
-<label>รูปแบบหัวเรื่อง<select id="headerMode"><option value="compact">หัวเรื่องเล็ก (แนะนำ)</option><option value="normal">หัวเรื่องปกติ</option><option value="none">ซ่อนหัวเรื่อง</option></select></label>
-<label>ข้อความบรรทัดบน<input id="eyebrow" value="✿ A PRIVATE FILM / ROLEPLAY"></label>
-<label>ชื่อหัวเรื่อง<input id="title" value="The Quiet Afternoon"></label>
-<label>ข้อความรองหัวเรื่อง<input id="caption" value="บางช่วงเวลาที่เก็บไว้ในความทรงจำ"></label>
-<label>ขนาดชื่อหัวเรื่อง</label><div class="slide"><input id="titleSize" type="range" min="16" max="40" value="27"><output id="titleSizeOut">27px</output></div>
-</div></details>
 <details><summary>07 · ข้อความท้ายการ์ด</summary><div class="detail"><div class="two">
 <label>ข้อความซ้าย<input id="footerLeft" value="TRISTIAN · PRIVATE SCENE"></label>
 <label>ข้อความขวา<input id="footerRight" value="TO BE CONTINUED ♡"></label>
@@ -179,7 +172,7 @@ body.shared-card-mode .shared-view-bar{display:flex}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const ids=["pinkTheme","identityImage","identityImageOpacity","identityImageBlur","identityVeil","name","subtitle","meta","nameColor","nameColor2","nameStyle","nameAnimation","portrait","portraitSize","portraitZoom","portraitX","portraitY","headerMode","eyebrow","title","caption","titleSize","storySize","storyLine","note","outerMode","outerBg","outerEnd","outerImage","outerImageSize","outerPreset","outerX","outerY","outerOverlay","paper","inner","ink","rule","footerLeft","footerRight"];
+const ids=["pinkTheme","identityImage","identityImageOpacity","identityImageBlur","identityVeil","name","subtitle","meta","nameColor","nameColor2","nameStyle","nameAnimation","portrait","portraitSize","portraitZoom","portraitX","portraitY","storySize","storyLine","note","outerMode","outerBg","outerEnd","outerImage","outerImageSize","outerPreset","outerX","outerY","outerOverlay","paper","inner","ink","rule","footerLeft","footerRight"];
 const defaults=Object.fromEntries(ids.map(id=>[id,$(id).value]));
 const initialStory=$('storyEditor').innerHTML;
 const storageKey='rosewood-roleplay-studio-v1';
@@ -203,13 +196,12 @@ function cleanStory(raw){
 }
 function card(){
  const get=id=>esc($(id).value),num=(id,min,max)=>Math.min(max,Math.max(min,Number($(id).value)||0));
- const header=['compact','normal','none'].includes($('headerMode').value)?$('headerMode').value:'compact';
  const pinkTheme=activeModules.includes('theme')&&$('pinkTheme').value==='soft'?'soft':'luxury';
  const identityURL=activeModules.includes('identity')?safeURL($('identityImage').value):'';
  const outerMode=['solid','gradient','image'].includes($('outerMode').value)?$('outerMode').value:'solid';
  const bgURL=safeURL($('outerImage').value);
  const outerBackground=';--rp-outer:'+safeColor($('outerBg').value,'#f2dfe7')+';--rp-outer-end:'+safeColor($('outerEnd').value,'#f8e9ef')+';--rp-outer-image:'+(bgURL?'url(&quot;'+esc(bgURL)+'&quot;)':'none')+';--rp-bg-x:'+num('outerX',0,100)+'%;--rp-bg-y:'+num('outerY',0,100)+'%;--rp-bg-overlay:'+(num('outerOverlay',0,90)/100)+';--rp-bg-size:'+($('outerImageSize').value==='contain'?'contain':'cover');
- const vars='--rp-paper:'+safeColor($('paper').value,'#fff9fb')+';--rp-inner:'+safeColor($('inner').value,'#fff3f7')+';--rp-ink:'+safeColor($('ink').value,'#765866')+';--rp-rule:'+safeColor($('rule').value,'#ebd2dd')+';--rp-font-size:'+num('storySize',14,21)+'px;--rp-line:'+num('storyLine',1.5,2.5)+';--rp-portrait:'+num('portraitSize',180,480)+'px;--rp-aspect:'+0.84+';--rp-photo-x:50%;--rp-photo-y:50%;--rp-photo-pan-x:'+((num('portraitX',0,100)-50)/2)+'%;--rp-photo-pan-y:'+((num('portraitY',0,100)-50)/2)+'%;--rp-photo-zoom:'+(num('portraitZoom',100,190)/100)+';--rp-title-size:'+num('titleSize',16,40)+'px;--rp-identity-opacity:'+(num('identityImageOpacity',0,100)/100)+';--rp-identity-blur:'+num('identityImageBlur',0,12)+'px;--rp-identity-veil:'+(num('identityVeil',0,95)/100)+outerBackground;
+ const vars='--rp-paper:'+safeColor($('paper').value,'#fff9fb')+';--rp-inner:'+safeColor($('inner').value,'#fff3f7')+';--rp-ink:'+safeColor($('ink').value,'#765866')+';--rp-rule:'+safeColor($('rule').value,'#ebd2dd')+';--rp-font-size:'+num('storySize',14,21)+'px;--rp-line:'+num('storyLine',1.5,2.5)+';--rp-portrait:'+num('portraitSize',180,480)+'px;--rp-aspect:'+0.84+';--rp-photo-x:50%;--rp-photo-y:50%;--rp-photo-pan-x:'+((num('portraitX',0,100)-50)/2)+'%;--rp-photo-pan-y:'+((num('portraitY',0,100)-50)/2)+'%;--rp-photo-zoom:'+(num('portraitZoom',100,190)/100)+';--rp-identity-opacity:'+(num('identityImageOpacity',0,100)/100)+';--rp-identity-blur:'+num('identityImageBlur',0,12)+'px;--rp-identity-veil:'+(num('identityVeil',0,95)/100)+outerBackground;
  const img=esc(safeURL($('portrait').value));
  const nameMode=$('nameStyle').value,nameAnimation=$('nameAnimation').value;
  const nameColor=safeColor($('nameColor').value,'#966d80'),nameColor2=safeColor($('nameColor2').value,'#e6a9bd');
@@ -218,7 +210,7 @@ function card(){
  const nameMarkup='<div class="rp-character '+nameClass+'" style="'+namePaint+'">'+get('name')+'</div>';
  const identityBg=identityURL?'<div class="rp-identity-bg" aria-hidden="true"><img src="'+esc(identityURL)+'" alt=""><span class="rp-identity-veil"></span></div>':'';
  const backdrop=outerMode==='image'&&bgURL?'<div class="rp-outer-photo" aria-hidden="true"><img src="'+esc(bgURL)+'" alt=""><span class="rp-outer-veil"></span></div>':'';
- return '<article class="rp-rose" data-layout="left" data-header="'+header+'" data-frame="minimal" data-theme="'+pinkTheme+'" data-outer="'+outerMode+'" style="'+vars+'">'+backdrop+'<div class="rp-shell"><div class="rp-header"><div class="rp-eyebrow">'+get('eyebrow')+'</div><div class="rp-title">'+get('title')+'</div><div class="rp-subtitle">'+get('caption')+'</div></div><div class="rp-divider">❦</div><div class="rp-person"><div class="rp-photo-frame"><img class="rp-portrait" src="'+img+'" alt="Character portrait"></div><div class="rp-identity">'+identityBg+''+nameMarkup+'<div class="rp-character-thai">'+get('subtitle')+'</div><div class="rp-meta">'+get('meta')+'</div></div></div><div class="rp-story">'+cleanStory($('storyEditor').innerHTML)+'</div>'+($('note').value.trim()?'<aside class="rp-note"><span class="rp-note-label">NOTE</span><div>'+esc($('note').value.trim()).replace(/\n/g,'<br>')+'</div></aside>':'')+'<div class="rp-footer"><span>'+get('footerLeft')+'</span><span>'+get('footerRight')+'</span></div></div></article>';
+ return '<article class="rp-rose" data-layout="left" data-frame="minimal" data-theme="'+pinkTheme+'" data-outer="'+outerMode+'" style="'+vars+'">'+backdrop+'<div class="rp-shell"><div class="rp-person"><div class="rp-photo-frame"><img class="rp-portrait" src="'+img+'" alt="Character portrait"></div><div class="rp-identity">'+identityBg+''+nameMarkup+'<div class="rp-character-thai">'+get('subtitle')+'</div><div class="rp-meta">'+get('meta')+'</div></div></div><div class="rp-story">'+cleanStory($('storyEditor').innerHTML)+'</div>'+($('note').value.trim()?'<aside class="rp-note"><span class="rp-note-label">NOTE</span><div>'+esc($('note').value.trim()).replace(/\n/g,'<br>')+'</div></aside>':'')+'<div class="rp-footer"><span>'+get('footerLeft')+'</span><span>'+get('footerRight')+'</span></div></div></article>';
 }
 const exportPerfCSS='.rp-export-lite .rp-identity::after{animation:none!important}.rp-export-lite .rp-shell{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.rp-export-lite .rp-identity-bg img{filter:none!important;transform:none!important}.rp-export-lite .rp-character.rp-name-pulse{animation:roseNamePulseLite 3.2s ease-in-out infinite!important;text-shadow:0 0 7px #e6b4c9,0 0 13px #d99ab755!important}@keyframes roseNamePulseLite{0%,100%{opacity:1}50%{opacity:.88}}@media(prefers-reduced-motion:reduce){.rp-export-lite *,.rp-export-lite *::before,.rp-export-lite *::after{animation:none!important;transition:none!important}}';
 function exportCard(){return card().replace('<article class="rp-rose"','<article class="rp-rose rp-export-lite"')}
@@ -255,7 +247,7 @@ function checkBackgroundImage(){
  picture.src=src;
 }
 function render(){
- const units={portraitSize:'px',portraitZoom:'%',titleSize:'px',storySize:'px',storyLine:'',identityImageOpacity:'%',identityImageBlur:'px',identityVeil:'%',outerX:'%',outerY:'%',outerOverlay:'%'};
+ const units={portraitSize:'px',portraitZoom:'%',storySize:'px',storyLine:'',identityImageOpacity:'%',identityImageBlur:'px',identityVeil:'%',outerX:'%',outerY:'%',outerOverlay:'%'};
  for(const [id,unit] of Object.entries(units))$(id+'Out').textContent=$(id).value+unit;
  $('preview').innerHTML=card();$('out').value=exported();checkBackgroundImage();checkIdentityImage();
 }
