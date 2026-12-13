@@ -261,7 +261,7 @@
 .rp-rose[data-frame="minimal"] .rp-photo-frame,
 .rp-rose[data-frame="ornate"] .rp-photo-frame,
 .rp-rose[data-layout="right"] .rp-photo-frame{
-  position:relative;flex:0 0 29%!important;width:29%!important;max-width:29%!important;
+  position:relative;flex:0 0 min(var(--rp-portrait),46%)!important;width:min(var(--rp-portrait),46%)!important;max-width:46%!important;
   align-self:stretch;overflow:hidden!important;border:0!important;border-radius:0!important;
 }
 .rp-rose .rp-photo-frame .rp-portrait{
@@ -306,7 +306,7 @@
 @media(max-width:760px){
   .rp-rose .rp-photo-frame,.rp-rose[data-frame="minimal"] .rp-photo-frame,
   .rp-rose[data-frame="ornate"] .rp-photo-frame,.rp-rose[data-layout="right"] .rp-photo-frame{
-    flex:0 0 31%!important;width:31%!important;max-width:31%!important
+    flex:0 0 min(var(--rp-portrait),42%)!important;width:min(var(--rp-portrait),42%)!important;max-width:42%!important
   }
   .rp-rose .rp-identity,.rp-rose .rp-person .rp-identity{
     min-height:205px;padding:21px 17px!important
@@ -352,7 +352,7 @@
   .rp-rose[data-frame="ornate"] .rp-photo-frame,
   .rp-rose[data-layout="right"] .rp-photo-frame,
   .rp-rose[data-layout="center"] .rp-photo-frame{
-    flex:0 0 29%!important;width:29%!important;max-width:29%!important;
+    flex:0 0 min(var(--rp-portrait),42%)!important;width:min(var(--rp-portrait),42%)!important;max-width:42%!important;
     min-width:0!important;align-self:stretch!important;
     aspect-ratio:auto!important;border-radius:0!important;
   }
