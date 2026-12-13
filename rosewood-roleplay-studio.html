@@ -167,7 +167,7 @@ body.shared-card-mode .shared-view-bar{display:flex}
 </div></div></details>
 </div>
 </div></details>
-<div class="actions"><button type="button" id="reset">คืนค่าตั้งต้น</button></div><p id="status">ระบบบันทึกข้อความและการตั้งค่าในเบราว์เซอร์นี้</p>
+<div class="actions"><button type="button" id="saveNow" class="primary">บันทึกตอนนี้</button><button type="button" id="reset">คืนค่าตั้งต้น</button></div><p id="status" aria-live="polite">ระบบบันทึกข้อความและการตั้งค่าในเบราว์เซอร์นี้</p>
 </section>
 <section class="panel"><h2>02 / LIVE PREVIEW</h2><div class="actions"><button class="primary" type="button" id="shareCard">🔗 แชร์การ์ดนี้ให้เพื่อน</button><button type="button" id="copy">คัดลอกโค้ดสั้น</button><button type="button" id="download">ดาวน์โหลด HTML</button></div>
 <p class="tip" id="shareHint">แชร์ลิงก์แล้วเพื่อนจะเห็นเฉพาะการ์ดตามที่แต่งไว้ ไม่ต้องเข้าไปตั้งค่าเอง</p>
@@ -257,9 +257,22 @@ function render(){
  $('preview').innerHTML=card();$('out').value=exported();checkBackgroundImage();checkIdentityImage();
 }
 let saveHandle;
-function save(){try{localStorage.setItem(storageKey,JSON.stringify({fields:Object.fromEntries(ids.map(id=>[id,$(id).value])),story:cleanStory($('storyEditor').innerHTML),modules:activeModules,favoriteColors}));$('status').textContent='✓ บันทึกอัตโนมัติแล้ว'}catch(e){$('status').textContent='เบราว์เซอร์ไม่อนุญาตบันทึกข้อมูล'}}
-function update(){render();clearTimeout(saveHandle);saveHandle=setTimeout(save,350)}
-ids.forEach(id=>$(id).addEventListener('input',update));
+function save(){
+ try{
+  const snapshot={version:2,savedAt:new Date().toISOString(),fields:Object.fromEntries(ids.map(id=>[id,$(id).value])),story:cleanStory($('storyEditor').innerHTML),modules:activeModules,favoriteColors};
+  localStorage.setItem(storageKey,JSON.stringify(snapshot));
+  $('status').textContent='✓ บันทึกแล้ว · '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+  return true;
+ }catch(e){
+  $('status').textContent=e&&e.name==='QuotaExceededError'?'⚠ พื้นที่บันทึกเต็ม ลองลดขนาดรูป/ข้อความ':'⚠ บันทึกไม่ได้ เบราว์เซอร์อาจบล็อกพื้นที่จัดเก็บข้อมูล';
+  return false;
+ }
+}
+function queueSave(){clearTimeout(saveHandle);saveHandle=setTimeout(save,250)}
+function update(){render();queueSave()}
+ids.forEach(id=>{ $(id).addEventListener('input',update); $(id).addEventListener('change',update); });
+$('saveNow').addEventListener('click',()=>{clearTimeout(saveHandle);save()});
+$('storyEditor').addEventListener('input',queueSave);
 $('outerImage').addEventListener('input',()=>{
  if(safeURL($('outerImage').value))$('outerMode').value='image';
  update();
@@ -416,5 +429,9 @@ async function loadSharedCard(){
  }catch(e){$('status').textContent='⚠ ลิงก์การ์ดไม่ถูกต้องหรืออ่านไม่ได้';return false}
 }
 try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved){ids.forEach(id=>{if(typeof saved.fields?.[id]==='string')$(id).value=saved.fields[id]});if(!saved.fields?.pinkTheme && saved.fields?.portraitSize==='250'){$('portraitSize').value='350'}if(typeof saved.story==='string')$('storyEditor').innerHTML=cleanStory(saved.story);activeModules=Array.isArray(saved.modules)?saved.modules.filter(x=>['identity','theme','outer','colors'].includes(x)):(saved.fields?.identityImage?['identity']:[]);if(Array.isArray(saved.favoriteColors))favoriteColors=saved.favoriteColors.filter(x=>normalizeHex(x)).slice(0,14)}}catch(e){}
-loadSharedCard().then(()=>{showModules();renderFavoriteColors();render()});window.addEventListener('pagehide',()=>{if(!viewingSharedCard){clearTimeout(saveHandle);save()}});
+loadSharedCard().then(()=>{showModules();renderFavoriteColors();render()});
+function flushSave(){if(!viewingSharedCard){clearTimeout(saveHandle);save()}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave()});
+window.addEventListener('pagehide',flushSave);
+window.addEventListener('beforeunload',flushSave);
 </script></body></html>
