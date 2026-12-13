@@ -66,7 +66,7 @@ body.shared-card-mode .shared-view-bar{display:flex}
 @keyframes roseNameShimmer{0%,100%{background-position:100% 50%}50%{background-position:0 50%}}
 @keyframes roseNameRainbow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
 @keyframes roseNamePulse{0%,100%{filter:brightness(1);text-shadow:0 0 4px #e6b4c9,0 0 10px #d99ab755!important}50%{filter:brightness(1.16);text-shadow:0 0 8px #f5c8dc,0 0 20px #d99ab7aa!important}}
-@media(prefers-reduced-motion:reduce){.rp-rose .rp-character.rp-name-shimmer,.rp-rose .rp-character.rp-name-rainbow,.rp-rose .rp-character.rp-name-pulse{animation:none!important}}</style></head><body>
+@media(prefers-reduced-motion:reduce){.rp-rose .rp-character.rp-name-shimmer,.rp-rose .rp-character.rp-name-rainbow,.rp-rose .rp-character.rp-name-pulse{animation:none!important}}.rp-word-counter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px;padding:9px 12px;border:1px solid #806070;border-radius:9px;background:linear-gradient(110deg,#392a31,#30262b);color:#e9cfda;font:11px 'DM Sans','Noto Serif Thai',sans-serif}.rp-word-counter strong{display:inline-block;min-width:24px;color:#ffd7e5;font-size:15px;font-variant-numeric:tabular-nums}.rp-word-counter i{height:16px;border-left:1px solid #896777}.rp-word-counter small{margin-left:auto;color:#c4a6b4;font:10px 'Noto Serif Thai',serif}@media(max-width:440px){.rp-word-counter small{width:100%;margin-left:0}}</style></head><body>
 <header><div class="wrap"><div><h1>Rosewood · Roleplay Studio</h1><p>เขียนโรลเพลย์ · ปรับรูปตัวละคร · จัดรูปแบบข้อความ · บันทึกอัตโนมัติ</p></div><a href="rose-gold-header-generator.html">← กลับ Rose Gold Generator</a></div></header>
 <main><section class="panel editpanel"><h2>01 / EDIT YOUR ROLEPLAY</h2>
 <details open><summary>01 · ตัวละครและรูปภาพ</summary><div class="detail">
@@ -110,6 +110,7 @@ body.shared-card-mode .shared-view-bar{display:flex}
  <button type="button" id="saveFavoriteColor" title="บันทึกสีโปรด">♡ เก็บสี</button>
 </div>
 <div class="color-favorites"><span>สีโปรด</span><div id="favoriteColors" class="color-swatches"></div></div>
+<div class="rp-word-counter" aria-live="polite"><span>จำนวนคำ <strong id="roleWordCount">0</strong></span><i></i><span>ตัวอักษร <strong id="roleCharCount">0</strong></span><small>นับจากเนื้อหาโรลด้านล่าง</small></div>
 <div id="storyEditor" class="editable" contenteditable="true" role="textbox" aria-multiline="true" aria-label="เนื้อหาโรลเพลย์"><p>ทริสเตียนวางหนังสือเล่มเล็กลงบนโต๊ะไม้ ก่อนจะหันไปมองแสงอาทิตย์ที่ลอดผ่านม่านสีครีมเข้ามาในห้อง บรรยากาศยามบ่ายสงบจนได้ยินเสียงลมอ่อน ๆ จากนอกหน้าต่าง</p><p><strong>“วันนี้อากาศดีจังเลยนะครับ”</strong></p><p>เขาเอ่ยด้วยรอยยิ้มบางเบา แล้วขยับเก้าอี้ให้คนตรงหน้าได้นั่งอย่างสะดวก</p></div>
 <label>ขนาดข้อความโรล</label><div class="slide"><input id="storySize" type="range" min="14" max="21" value="16"><output id="storySizeOut">16px</output></div>
 <label>ระยะบรรทัด</label><div class="slide"><input id="storyLine" type="range" min="1.5" max="2.5" step=".05" value="2"><output id="storyLineOut">2</output></div>
@@ -272,7 +273,22 @@ function queueSave(){clearTimeout(saveHandle);saveHandle=setTimeout(save,250)}
 function update(){render();queueSave()}
 ids.forEach(id=>{ $(id).addEventListener('input',update); $(id).addEventListener('change',update); });
 $('saveNow').addEventListener('click',()=>{clearTimeout(saveHandle);save()});
-$('storyEditor').addEventListener('input',queueSave);
+function updateRoleWordCount(){
+ const text=$('storyEditor').innerText.replace(/\\u00a0/g,' ').trim();
+ let words=0;
+ if(text){
+  if(typeof Intl!=='undefined'&&Intl.Segmenter){
+   const segmenter=new Intl.Segmenter('th',{granularity:'word'});
+   for(const part of segmenter.segment(text)){if(part.isWordLike)words++}
+  }else{
+   words=(text.match(/[^\\s]+/g)||[]).length;
+  }
+ }
+ const chars=Array.from(text.replace(/\\s/g,'')).length;
+ $('roleWordCount').textContent=words.toLocaleString('th-TH');
+ $('roleCharCount').textContent=chars.toLocaleString('th-TH');
+}
+$('storyEditor').addEventListener('input',()=>{updateRoleWordCount();queueSave()});
 $('outerImage').addEventListener('input',()=>{
  if(safeURL($('outerImage').value))$('outerMode').value='image';
  update();
@@ -429,7 +445,7 @@ async function loadSharedCard(){
  }catch(e){$('status').textContent='⚠ ลิงก์การ์ดไม่ถูกต้องหรืออ่านไม่ได้';return false}
 }
 try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved){ids.forEach(id=>{if(typeof saved.fields?.[id]==='string')$(id).value=saved.fields[id]});if(!saved.fields?.pinkTheme && saved.fields?.portraitSize==='250'){$('portraitSize').value='350'}if(typeof saved.story==='string')$('storyEditor').innerHTML=cleanStory(saved.story);activeModules=Array.isArray(saved.modules)?saved.modules.filter(x=>['identity','theme','outer','colors'].includes(x)):(saved.fields?.identityImage?['identity']:[]);if(Array.isArray(saved.favoriteColors))favoriteColors=saved.favoriteColors.filter(x=>normalizeHex(x)).slice(0,14)}}catch(e){}
-loadSharedCard().then(()=>{showModules();renderFavoriteColors();render()});
+loadSharedCard().then(()=>{showModules();renderFavoriteColors();render();updateRoleWordCount()});
 function flushSave(){if(!viewingSharedCard){clearTimeout(saveHandle);save()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave()});
 window.addEventListener('pagehide',flushSave);
